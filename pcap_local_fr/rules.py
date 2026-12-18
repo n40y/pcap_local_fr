@@ -1,3 +1,4 @@
+import re
 from collections import defaultdict
 
 from .model import Finding, Packet
@@ -129,24 +130,78 @@ def _detect_telnet(packets: list[Packet]) -> list[Finding]:
 
 
 def _detect_ftp_data(packets: list[Packet]) -> list[Finding]:
-    frames = tuple(packet.number for packet in packets if packet.ftp_data)
-    if not frames:
-        return []
+    commands = {
+        packet.number: packet
+        for packet in packets
+        if packet.ftp_request_command
+    }
+    findings = []
+    generic_frames = []
 
-    return [
-        Finding(
-            id="FTP-DATA-001",
-            rule="transfert_ftp_data",
-            severity="info",
-            title="Transfert de données FTP détecté",
-            description=(
-                f"{len(frames)} paquet(s) FTP-data ont été détectés. Un fichier ou "
-                "du texte a peut-être été transféré via FTP."
-            ),
-            evidence_frames=frames,
-            metadata={"packet_count": len(frames)},
+    for packet in packets:
+        if not packet.ftp_data:
+            continue
+
+        command_packet = commands.get(packet.ftp_data_command_frame)
+        command = command_packet.ftp_request_command if command_packet else None
+        argument = command_packet.ftp_request_argument if command_packet else None
+
+        if command is None and packet.ftp_data_command:
+            match = re.match(r"(RETR|STOR)\s+(.+)", packet.ftp_data_command)
+            if match:
+                command = match.group(1)
+                argument = match.group(2)
+
+        if command in {"RETR", "STOR"} and argument:
+            frames = {packet.number}
+            if packet.ftp_data_command_frame is not None:
+                frames.add(packet.ftp_data_command_frame)
+            size = (
+                f"{packet.ftp_data_bytes} octets"
+                if packet.ftp_data_bytes is not None
+                else "taille inconnue"
+            )
+            findings.append(
+                Finding(
+                    id=f"FTP-TRANSFER-{len(findings) + 1:03d}",
+                    rule="transfert_ftp_fichier",
+                    severity="info",
+                    title="Transfert de fichier FTP détecté",
+                    description=(
+                        f"Transfert {command} du fichier {argument} entre "
+                        f"{packet.src} et {packet.dst} ({size})."
+                    ),
+                    evidence_frames=tuple(sorted(frames)),
+                    metadata={
+                        "command": command,
+                        "filename": argument,
+                        "command_frame": packet.ftp_data_command_frame,
+                        "data_frame": packet.number,
+                        "data_bytes": packet.ftp_data_bytes,
+                        "source": packet.src,
+                        "destination": packet.dst,
+                    },
+                )
+            )
+        else:
+            generic_frames.append(packet.number)
+
+    if generic_frames:
+        findings.append(
+            Finding(
+                id=f"FTP-DATA-{len(findings) + 1:03d}",
+                rule="transfert_ftp_data",
+                severity="info",
+                title="Transfert de données FTP détecté",
+                description=(
+                    f"{len(generic_frames)} paquet(s) FTP-data ont été détectés. "
+                    "Un fichier ou du texte a peut-être été transféré via FTP."
+                ),
+                evidence_frames=tuple(generic_frames),
+                metadata={"packet_count": len(generic_frames)},
+            )
         )
-    ]
+    return findings
 
 
 def _detect_retransmissions(packets: list[Packet]) -> list[Finding]:

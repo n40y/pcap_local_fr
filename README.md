@@ -14,6 +14,7 @@ PcapLocal FR analyse un fichier `.pcap` sans envoyer les paquets bruts à une IA
 - détection d'identifiants FTP en clair, sans enregistrer leurs valeurs ;
 - détection de sessions Telnet non chiffrées ;
 - détection de transferts FTP de données ;
+- résumé des transferts de fichiers FTP (RETR/STOR) avec nom de fichier et taille ;
 - détection de retransmissions TCP fréquentes ;
 - rapport texte ou JSON en français ;
 - interface web locale utilisable sous Linux et Windows.
