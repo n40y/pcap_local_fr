@@ -37,6 +37,8 @@ class CaptureTests(unittest.TestCase):
         user, password, ftp_data, telnet = packets
         self.assertEqual(user.ftp_request_command, "USER")
         self.assertEqual(password.ftp_request_command, "PASS")
+        self.assertEqual(user.protocol, "FTP")
+        self.assertEqual(password.protocol, "FTP")
         self.assertFalse(hasattr(user, "ftp_request_arg"))
         self.assertTrue(ftp_data.ftp_data)
         self.assertTrue(telnet.telnet)

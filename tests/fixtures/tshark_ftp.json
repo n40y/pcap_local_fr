@@ -15,10 +15,14 @@
           "tcp.dstport": "21"
         },
         "ftp": {
-          "ftp.request.command": "USER",
-          "ftp.request.arg": "test"
+          "ftp.request": "1",
+          "ftp.response": "0",
+          "USER test": {
+            "ftp.request.command": "USER",
+            "ftp.request.arg": "test"
+          }
         },
-        "_ws.col.Protocol": "FTP"
+        "ftp.current-working-directory": ""
       }
     }
   },
@@ -38,10 +42,14 @@
           "tcp.dstport": "21"
         },
         "ftp": {
-          "ftp.request.command": "PASS",
-          "ftp.request.arg": "test"
+          "ftp.request": "1",
+          "ftp.response": "0",
+          "PASS test": {
+            "ftp.request.command": "PASS",
+            "ftp.request.arg": "test"
+          }
         },
-        "_ws.col.Protocol": "FTP"
+        "ftp.current-working-directory": ""
       }
     }
   },
