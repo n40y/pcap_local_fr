@@ -11,6 +11,9 @@ PcapLocal FR analyse un fichier `.pcap` sans envoyer les paquets bruts à une IA
 - lecture d'une capture avec `tshark` ;
 - détection d'un balayage de ports potentiel à partir de paquets SYN sans ACK ;
 - détection d'authentifications HTTP Basic en clair, sans enregistrer leur contenu ;
+- détection d'identifiants FTP en clair, sans enregistrer leurs valeurs ;
+- détection de sessions Telnet non chiffrées ;
+- détection de transferts FTP de données ;
 - détection de retransmissions TCP fréquentes ;
 - rapport texte ou JSON en français ;
 - interface web locale utilisable sous Linux et Windows.

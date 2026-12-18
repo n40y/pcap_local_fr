@@ -59,6 +59,7 @@ def packet_from_tshark(item: dict[str, Any]) -> Packet:
     tcp = _layer(layers, "tcp")
     udp = _layer(layers, "udp")
     http = _layer(layers, "http")
+    ftp = _layer(layers, "ftp")
 
     src = _first(ip.get("ip.src")) or _first(ipv6.get("ipv6.src")) or ""
     dst = _first(ip.get("ip.dst")) or _first(ipv6.get("ipv6.dst")) or ""
@@ -81,6 +82,11 @@ def packet_from_tshark(item: dict[str, Any]) -> Packet:
         dst_port = _as_int(udp.get("udp.dstport"))
 
     authorization = _first(http.get("http.authorization"))
+    ftp_command = _first(ftp.get("ftp.request.command"))
+    if isinstance(ftp_command, str):
+        ftp_command = ftp_command.upper()
+    else:
+        ftp_command = None
 
     return Packet(
         number=_as_int(frame.get("frame.number")) or 0,
@@ -97,6 +103,9 @@ def packet_from_tshark(item: dict[str, Any]) -> Packet:
             isinstance(authorization, str)
             and authorization.lower().startswith("basic ")
         ),
+        ftp_request_command=ftp_command,
+        ftp_data="ftp-data" in layers,
+        telnet="telnet" in layers or str(protocol).upper() == "TELNET",
     )
 
 

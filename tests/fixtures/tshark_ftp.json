@@ -1,0 +1,92 @@
+[
+  {
+    "_source": {
+      "layers": {
+        "frame": {
+          "frame.number": "1",
+          "frame.time_epoch": "1700000000.000000"
+        },
+        "ip": {
+          "ip.src": "10.20.144.150",
+          "ip.dst": "10.20.144.151"
+        },
+        "tcp": {
+          "tcp.srcport": "35974",
+          "tcp.dstport": "21"
+        },
+        "ftp": {
+          "ftp.request.command": "USER",
+          "ftp.request.arg": "test"
+        },
+        "_ws.col.Protocol": "FTP"
+      }
+    }
+  },
+  {
+    "_source": {
+      "layers": {
+        "frame": {
+          "frame.number": "2",
+          "frame.time_epoch": "1700000001.000000"
+        },
+        "ip": {
+          "ip.src": "10.20.144.150",
+          "ip.dst": "10.20.144.151"
+        },
+        "tcp": {
+          "tcp.srcport": "35974",
+          "tcp.dstport": "21"
+        },
+        "ftp": {
+          "ftp.request.command": "PASS",
+          "ftp.request.arg": "test"
+        },
+        "_ws.col.Protocol": "FTP"
+      }
+    }
+  },
+  {
+    "_source": {
+      "layers": {
+        "frame": {
+          "frame.number": "3",
+          "frame.time_epoch": "1700000002.000000"
+        },
+        "ip": {
+          "ip.src": "10.20.144.151",
+          "ip.dst": "10.20.144.150"
+        },
+        "tcp": {
+          "tcp.srcport": "20",
+          "tcp.dstport": "35974"
+        },
+        "ftp-data": {
+          "ftp-data.data": "test"
+        },
+        "_ws.col.Protocol": "FTP-DATA"
+      }
+    }
+  },
+  {
+    "_source": {
+      "layers": {
+        "frame": {
+          "frame.number": "4",
+          "frame.time_epoch": "1700000003.000000"
+        },
+        "ip": {
+          "ip.src": "10.20.144.150",
+          "ip.dst": "10.20.144.151"
+        },
+        "tcp": {
+          "tcp.srcport": "35975",
+          "tcp.dstport": "23"
+        },
+        "telnet": {
+          "telnet.data": "test"
+        },
+        "_ws.col.Protocol": "Telnet"
+      }
+    }
+  }
+]

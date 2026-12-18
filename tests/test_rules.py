@@ -63,6 +63,37 @@ class RuleTests(unittest.TestCase):
         self.assertEqual(findings[0].rule, "retransmissions_tcp_frequentes")
         self.assertEqual(findings[0].metadata["retransmission_count"], 5)
 
+    def test_ftp_auth(self):
+        packets = [
+            make_packet(1, protocol="FTP", ftp_request_command="USER"),
+            make_packet(2, protocol="FTP", ftp_request_command="PASS"),
+        ]
+        findings = run_rules(packets)
+
+        self.assertEqual(len(findings), 1)
+        finding = findings[0]
+        self.assertEqual(finding.rule, "identifiants_ftp_en_clair")
+        self.assertEqual(finding.evidence_frames, (1, 2))
+        self.assertEqual(finding.metadata["commands"], ["PASS", "USER"])
+        self.assertEqual(finding.metadata["packet_count"], 2)
+
+    def test_telnet(self):
+        packets = [make_packet(1, protocol="Telnet", telnet=True)]
+        findings = run_rules(packets)
+
+        self.assertEqual(len(findings), 1)
+        self.assertEqual(findings[0].rule, "session_telnet_en_clair")
+        self.assertEqual(findings[0].evidence_frames, (1,))
+
+    def test_ftp_data(self):
+        packets = [make_packet(1, protocol="FTP-DATA", ftp_data=True)]
+        findings = run_rules(packets)
+
+        self.assertEqual(len(findings), 1)
+        self.assertEqual(findings[0].rule, "transfert_ftp_data")
+        self.assertEqual(findings[0].severity, "info")
+        self.assertEqual(findings[0].evidence_frames, (1,))
+
     def test_normal_traffic(self):
         packets = [make_packet(1), make_packet(2, syn=True, ack=True, dst_port=443)]
         self.assertEqual(run_rules(packets), [])
