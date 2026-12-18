@@ -43,10 +43,9 @@
           "tcp.dstport": "35976",
           "tcp.len": "439"
         },
-        "ftp-data": {
-          "ftp-data.command": "RETR qgpl/apkeyf.apkeyf",
-          "ftp-data.command_frame": "34"
-        }
+        "ftp-data": "439 bytes de données",
+        "ftp-data.command": "RETR qgpl/apkeyf.apkeyf",
+        "ftp-data.command-frame": "34"
       }
     }
   }
