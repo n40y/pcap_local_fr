@@ -1,4 +1,5 @@
 import json
+import re
 import subprocess
 from pathlib import Path
 from typing import Any
@@ -45,6 +46,24 @@ def _layer(layers: dict[str, Any], name: str) -> dict[str, Any]:
     return layer if isinstance(layer, dict) else {}
 
 
+def _find_field(value: Any, field: str) -> Any:
+    if isinstance(value, dict):
+        if field in value:
+            result = _first(value[field])
+            if result is not None:
+                return result
+        for nested in value.values():
+            result = _find_field(nested, field)
+            if result is not None:
+                return result
+    elif isinstance(value, list):
+        for nested in value:
+            result = _find_field(nested, field)
+            if result is not None:
+                return result
+    return None
+
+
 def packet_from_tshark(item: dict[str, Any]) -> Packet:
     source = item.get("_source", {})
     if not isinstance(source, dict):
@@ -65,7 +84,13 @@ def packet_from_tshark(item: dict[str, Any]) -> Packet:
     dst = _first(ip.get("ip.dst")) or _first(ipv6.get("ipv6.dst")) or ""
     protocol = _first(layers.get("_ws.col.Protocol")) or ""
     if not protocol:
-        if tcp:
+        if "ftp-data" in layers:
+            protocol = "FTP-DATA"
+        elif ftp:
+            protocol = "FTP"
+        elif "telnet" in layers:
+            protocol = "Telnet"
+        elif tcp:
             protocol = "TCP"
         elif udp:
             protocol = "UDP"
@@ -81,12 +106,17 @@ def packet_from_tshark(item: dict[str, Any]) -> Packet:
     if dst_port is None:
         dst_port = _as_int(udp.get("udp.dstport"))
 
-    authorization = _first(http.get("http.authorization"))
-    ftp_command = _first(ftp.get("ftp.request.command"))
+    authorization = _find_field(http, "http.authorization")
+    ftp_command = _find_field(ftp, "ftp.request.command")
     if isinstance(ftp_command, str):
-        ftp_command = ftp_command.upper()
+        ftp_command = ftp_command.strip().upper()
     else:
         ftp_command = None
+    info = _first(layers.get("_ws.col.Info")) or ""
+    if ftp_command is None and str(protocol).upper() == "FTP":
+        match = re.match(r"Request:\s+(\S+)", str(info))
+        if match:
+            ftp_command = match.group(1).upper()
 
     return Packet(
         number=_as_int(frame.get("frame.number")) or 0,
