@@ -1,0 +1,66 @@
+[
+  {
+    "_source": {
+      "layers": {
+        "frame": {
+          "frame.number": "1",
+          "frame.time_epoch": "1700000000.000000"
+        },
+        "ip": {
+          "ip.src": "192.168.1.10",
+          "ip.dst": "192.168.1.20"
+        },
+        "tcp": {
+          "tcp.srcport": "12345",
+          "tcp.dstport": "80",
+          "tcp.flags.syn": "1",
+          "tcp.flags.ack": "0"
+        },
+        "_ws.col.Protocol": "TCP"
+      }
+    }
+  },
+  {
+    "_source": {
+      "layers": {
+        "frame": {
+          "frame.number": "2",
+          "frame.time_epoch": "1700000001.000000"
+        },
+        "ip": {
+          "ip.src": "192.168.1.10",
+          "ip.dst": "93.184.216.34"
+        },
+        "tcp": {
+          "tcp.srcport": "12346",
+          "tcp.dstport": "80"
+        },
+        "http": {
+          "http.request.method": "GET",
+          "http.authorization": "Basic dGVzdA=="
+        },
+        "_ws.col.Protocol": "HTTP"
+      }
+    }
+  },
+  {
+    "_source": {
+      "layers": {
+        "frame": {
+          "frame.number": "3",
+          "frame.time_epoch": "1700000002.000000"
+        },
+        "ip": {
+          "ip.src": "192.168.1.20",
+          "ip.dst": "192.168.1.10"
+        },
+        "tcp": {
+          "tcp.srcport": "443",
+          "tcp.dstport": "50000",
+          "tcp.analysis.retransmission": "1"
+        },
+        "_ws.col.Protocol": "TCP"
+      }
+    }
+  }
+]

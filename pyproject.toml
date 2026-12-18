@@ -1,0 +1,17 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pcap-local-fr"
+version = "0.1.0"
+description = "Analyse locale de captures pcap avec des règles de détection en français"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = []
+
+[project.scripts]
+pcap-local-fr = "pcap_local_fr.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["pcap_local_fr*"]
