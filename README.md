@@ -12,7 +12,8 @@ PcapLocal FR analyse un fichier `.pcap` sans envoyer les paquets bruts à une IA
 - détection d'un balayage de ports potentiel à partir de paquets SYN sans ACK ;
 - détection d'authentifications HTTP Basic en clair, sans enregistrer leur contenu ;
 - détection de retransmissions TCP fréquentes ;
-- rapport texte ou JSON en français.
+- rapport texte ou JSON en français ;
+- interface web locale utilisable sous Linux et Windows.
 
 Ces détections sont des heuristiques et doivent être vérifiées manuellement.
 
@@ -29,6 +30,14 @@ Les tests n'ont pas besoin de `tshark`.
 python3 -m pcap_local_fr analyze capture.pcap
 python3 -m pcap_local_fr analyze capture.pcap --json --output rapport.json
 ```
+
+## Interface web locale
+
+```bash
+python3 -m pcap_local_fr web
+```
+
+Ouvre ensuite `http://127.0.0.1:8765` dans un navigateur. Le serveur écoute uniquement sur la machine locale.
 
 ## Tests
 

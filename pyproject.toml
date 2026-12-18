@@ -15,3 +15,6 @@ pcap-local-fr = "pcap_local_fr.cli:main"
 
 [tool.setuptools.packages.find]
 include = ["pcap_local_fr*"]
+
+[tool.setuptools.package-data]
+pcap_local_fr = ["web/*"]

@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>PcapLocal FR</title>
+    <link rel="stylesheet" href="/style.css">
+  </head>
+  <body>
+    <main>
+      <h1>PcapLocal FR</h1>
+      <p>Analyse locale d'une capture réseau, sans envoyer les paquets bruts à une IA.</p>
+      <form id="upload-form">
+        <label for="capture">Capture .pcap ou .pcapng</label>
+        <input type="file" id="capture" accept=".pcap,.pcapng" required>
+        <button type="submit">Analyser la capture</button>
+      </form>
+      <p id="status" role="status"></p>
+      <section id="report" hidden>
+        <h2>Rapport</h2>
+        <p id="summary"></p>
+        <div id="findings"></div>
+      </section>
+    </main>
+    <script src="/app.js"></script>
+  </body>
+</html>
