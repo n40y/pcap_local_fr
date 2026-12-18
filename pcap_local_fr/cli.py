@@ -45,8 +45,15 @@ def main(argv: list[str] | None = None) -> int:
     analyze.add_argument(
         "--tshark", default="tshark", help="Chemin ou nom de l'exécutable tshark"
     )
+    web = subparsers.add_parser("web", help="Lancer l'interface web locale")
+    web.add_argument("--port", type=int, default=8765, help="Port du serveur local")
     args = parser.parse_args(argv)
 
     if args.command == "analyze":
         return _analyze(args)
+    if args.command == "web":
+        from .server import serve
+
+        serve(args.port)
+        return 0
     return 2

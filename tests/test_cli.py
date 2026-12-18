@@ -47,3 +47,10 @@ class CliTests(unittest.TestCase):
 
         self.assertEqual(code, 2)
         self.assertIn("tshark introuvable", stderr.getvalue())
+
+    def test_web_command(self):
+        with patch("pcap_local_fr.server.serve") as serve:
+            code = main(["web", "--port", "9000"])
+
+        self.assertEqual(code, 0)
+        serve.assert_called_once_with(9000)
