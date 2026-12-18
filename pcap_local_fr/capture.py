@@ -1,4 +1,5 @@
 import json
+import re
 import subprocess
 from pathlib import Path
 from typing import Any
@@ -84,9 +85,14 @@ def packet_from_tshark(item: dict[str, Any]) -> Packet:
     authorization = _first(http.get("http.authorization"))
     ftp_command = _first(ftp.get("ftp.request.command"))
     if isinstance(ftp_command, str):
-        ftp_command = ftp_command.upper()
+        ftp_command = ftp_command.strip().upper()
     else:
         ftp_command = None
+    info = _first(layers.get("_ws.col.Info")) or ""
+    if ftp_command is None and str(protocol).upper() == "FTP":
+        match = re.match(r"Request:\s+(\S+)", str(info))
+        if match:
+            ftp_command = match.group(1).upper()
 
     return Packet(
         number=_as_int(frame.get("frame.number")) or 0,
