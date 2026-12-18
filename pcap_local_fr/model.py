@@ -16,7 +16,11 @@ class Packet:
     retransmitted: bool = False
     http_basic_auth: bool = False
     ftp_request_command: str | None = None
+    ftp_request_argument: str | None = None
     ftp_data: bool = False
+    ftp_data_command: str | None = None
+    ftp_data_command_frame: int | None = None
+    ftp_data_bytes: int | None = None
     telnet: bool = False
 
 

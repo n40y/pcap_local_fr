@@ -118,6 +118,23 @@ def packet_from_tshark(item: dict[str, Any]) -> Packet:
         if match:
             ftp_command = match.group(1).upper()
 
+    ftp_argument = None
+    if ftp_command in {"RETR", "STOR"}:
+        ftp_argument = _find_field(ftp, "ftp.request.arg")
+        if isinstance(ftp_argument, str):
+            ftp_argument = ftp_argument.strip()
+        else:
+            ftp_argument = None
+
+    ftp_data_layer = _layer(layers, "ftp-data")
+    ftp_data_command = _find_field(ftp_data_layer, "ftp-data.command")
+    if not isinstance(ftp_data_command, str):
+        ftp_data_command = None
+    ftp_data_command_frame = _as_int(
+        _find_field(ftp_data_layer, "ftp-data.command_frame")
+    )
+    ftp_data_bytes = _as_int(tcp.get("tcp.len")) if "ftp-data" in layers else None
+
     return Packet(
         number=_as_int(frame.get("frame.number")) or 0,
         timestamp=_as_float(frame.get("frame.time_epoch")),
@@ -134,7 +151,11 @@ def packet_from_tshark(item: dict[str, Any]) -> Packet:
             and authorization.lower().startswith("basic ")
         ),
         ftp_request_command=ftp_command,
+        ftp_request_argument=ftp_argument,
         ftp_data="ftp-data" in layers,
+        ftp_data_command=ftp_data_command,
+        ftp_data_command_frame=ftp_data_command_frame,
+        ftp_data_bytes=ftp_data_bytes,
         telnet="telnet" in layers or str(protocol).upper() == "TELNET",
     )
 

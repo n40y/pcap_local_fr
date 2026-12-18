@@ -1,0 +1,53 @@
+[
+  {
+    "_source": {
+      "layers": {
+        "frame": {
+          "frame.number": "34",
+          "frame.time_epoch": "1132064784.288400000"
+        },
+        "ip": {
+          "ip.src": "10.20.144.150",
+          "ip.dst": "10.20.144.151"
+        },
+        "tcp": {
+          "tcp.srcport": "35974",
+          "tcp.dstport": "21",
+          "tcp.len": "25"
+        },
+        "ftp": {
+          "ftp.request": "1",
+          "ftp.response": "0",
+          "RETR qgpl/apkeyf.apkeyf": {
+            "ftp.request.command": "RETR",
+            "ftp.request.arg": "qgpl/apkeyf.apkeyf"
+          }
+        },
+        "ftp.current-working-directory": "CDTS3500"
+      }
+    }
+  },
+  {
+    "_source": {
+      "layers": {
+        "frame": {
+          "frame.number": "38",
+          "frame.time_epoch": "1132064784.803440000"
+        },
+        "ip": {
+          "ip.src": "10.20.144.151",
+          "ip.dst": "10.20.144.150"
+        },
+        "tcp": {
+          "tcp.srcport": "16013",
+          "tcp.dstport": "35976",
+          "tcp.len": "439"
+        },
+        "ftp-data": {
+          "ftp-data.command": "RETR qgpl/apkeyf.apkeyf",
+          "ftp-data.command_frame": "34"
+        }
+      }
+    }
+  }
+]

@@ -94,6 +94,52 @@ class RuleTests(unittest.TestCase):
         self.assertEqual(findings[0].severity, "info")
         self.assertEqual(findings[0].evidence_frames, (1,))
 
+    def test_ftp_file_transfer(self):
+        packets = [
+            make_packet(
+                34,
+                protocol="FTP",
+                ftp_request_command="RETR",
+                ftp_request_argument="qgpl/apkeyf.apkeyf",
+            ),
+            make_packet(
+                38,
+                protocol="FTP-DATA",
+                src="10.20.144.151",
+                dst="10.20.144.150",
+                ftp_data=True,
+                ftp_data_command_frame=34,
+                ftp_data_bytes=439,
+            ),
+        ]
+        findings = run_rules(packets)
+
+        self.assertEqual(len(findings), 1)
+        finding = findings[0]
+        self.assertEqual(finding.rule, "transfert_ftp_fichier")
+        self.assertEqual(finding.evidence_frames, (34, 38))
+        self.assertEqual(finding.metadata["filename"], "qgpl/apkeyf.apkeyf")
+        self.assertEqual(finding.metadata["command_frame"], 34)
+        self.assertEqual(finding.metadata["data_bytes"], 439)
+
+    def test_ftp_file_transfer_from_data_command(self):
+        packets = [
+            make_packet(
+                38,
+                protocol="FTP-DATA",
+                ftp_data=True,
+                ftp_data_command="RETR qgpl/apkeyf.apkeyf",
+                ftp_data_bytes=439,
+            )
+        ]
+        findings = run_rules(packets)
+
+        self.assertEqual(len(findings), 1)
+        self.assertEqual(findings[0].rule, "transfert_ftp_fichier")
+        self.assertEqual(
+            findings[0].metadata["filename"], "qgpl/apkeyf.apkeyf"
+        )
+
     def test_normal_traffic(self):
         packets = [make_packet(1), make_packet(2, syn=True, ack=True, dst_port=443)]
         self.assertEqual(run_rules(packets), [])

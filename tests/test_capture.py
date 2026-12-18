@@ -11,6 +11,7 @@ from pcap_local_fr.capture import (
 
 FIXTURE = Path(__file__).parent / "fixtures" / "tshark.json"
 FTP_FIXTURE = Path(__file__).parent / "fixtures" / "tshark_ftp.json"
+FTP_TRANSFER_FIXTURE = Path(__file__).parent / "fixtures" / "tshark_ftp_transfer.json"
 
 
 class CaptureTests(unittest.TestCase):
@@ -39,9 +40,23 @@ class CaptureTests(unittest.TestCase):
         self.assertEqual(password.ftp_request_command, "PASS")
         self.assertEqual(user.protocol, "FTP")
         self.assertEqual(password.protocol, "FTP")
-        self.assertFalse(hasattr(user, "ftp_request_arg"))
+        self.assertIsNone(user.ftp_request_argument)
+        self.assertIsNone(password.ftp_request_argument)
         self.assertTrue(ftp_data.ftp_data)
         self.assertTrue(telnet.telnet)
+
+    def test_parse_ftp_transfer_fixture(self):
+        data = json.loads(FTP_TRANSFER_FIXTURE.read_text(encoding="utf-8"))
+        retr, ftp_data = packets_from_tshark(data)
+
+        self.assertEqual(retr.ftp_request_command, "RETR")
+        self.assertEqual(retr.ftp_request_argument, "qgpl/apkeyf.apkeyf")
+        self.assertEqual(retr.protocol, "FTP")
+        self.assertEqual(ftp_data.ftp_data_command_frame, 34)
+        self.assertEqual(ftp_data.ftp_data_bytes, 439)
+        self.assertEqual(
+            ftp_data.ftp_data_command, "RETR qgpl/apkeyf.apkeyf"
+        )
 
     def test_ftp_command_from_info(self):
         item = {
@@ -57,7 +72,7 @@ class CaptureTests(unittest.TestCase):
         packet = packet_from_tshark(item)
 
         self.assertEqual(packet.ftp_request_command, "USER")
-        self.assertFalse(hasattr(packet, "ftp_request_arg"))
+        self.assertIsNone(packet.ftp_request_argument)
 
     def test_invalid_structure(self):
         with self.assertRaises(CaptureError):
