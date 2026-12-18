@@ -126,12 +126,12 @@ def packet_from_tshark(item: dict[str, Any]) -> Packet:
         else:
             ftp_argument = None
 
-    ftp_data_layer = _layer(layers, "ftp-data")
-    ftp_data_command = _find_field(ftp_data_layer, "ftp-data.command")
+    ftp_data_command = _find_field(layers, "ftp-data.command")
     if not isinstance(ftp_data_command, str):
         ftp_data_command = None
     ftp_data_command_frame = _as_int(
-        _find_field(ftp_data_layer, "ftp-data.command_frame")
+        _find_field(layers, "ftp-data.command-frame")
+        or _find_field(layers, "ftp-data.command_frame")
     )
     ftp_data_bytes = _as_int(tcp.get("tcp.len")) if "ftp-data" in layers else None
 

@@ -52,6 +52,7 @@ class CaptureTests(unittest.TestCase):
         self.assertEqual(retr.ftp_request_command, "RETR")
         self.assertEqual(retr.ftp_request_argument, "qgpl/apkeyf.apkeyf")
         self.assertEqual(retr.protocol, "FTP")
+        self.assertEqual(ftp_data.protocol, "FTP-DATA")
         self.assertEqual(ftp_data.ftp_data_command_frame, 34)
         self.assertEqual(ftp_data.ftp_data_bytes, 439)
         self.assertEqual(
