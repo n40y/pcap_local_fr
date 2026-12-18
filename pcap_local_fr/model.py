@@ -15,6 +15,9 @@ class Packet:
     ack: bool = False
     retransmitted: bool = False
     http_basic_auth: bool = False
+    ftp_request_command: str | None = None
+    ftp_data: bool = False
+    telnet: bool = False
 
 
 @dataclass(frozen=True)

@@ -10,6 +10,9 @@ def run_rules(packets: list[Packet]) -> list[Finding]:
     return [
         *_detect_port_scans(packets),
         *_detect_http_basic_auth(packets),
+        *_detect_ftp_auth(packets),
+        *_detect_telnet(packets),
+        *_detect_ftp_data(packets),
         *_detect_retransmissions(packets),
     ]
 
@@ -64,6 +67,81 @@ def _detect_http_basic_auth(packets: list[Packet]) -> list[Finding]:
                 f"{len(frames)} en-tête(s) Authorization HTTP de type Basic ont été "
                 "détectés. Les identifiants peuvent être lus sans chiffrement ; leur "
                 "contenu n'a pas été enregistré."
+            ),
+            evidence_frames=frames,
+            metadata={"packet_count": len(frames)},
+        )
+    ]
+
+
+def _detect_ftp_auth(packets: list[Packet]) -> list[Finding]:
+    frames = tuple(
+        packet.number
+        for packet in packets
+        if packet.ftp_request_command in {"USER", "PASS"}
+    )
+    if not frames:
+        return []
+
+    commands = sorted(
+        {
+            packet.ftp_request_command
+            for packet in packets
+            if packet.ftp_request_command in {"USER", "PASS"}
+        }
+    )
+    return [
+        Finding(
+            id="FTP-AUTH-001",
+            rule="identifiants_ftp_en_clair",
+            severity="critique",
+            title="Authentification FTP en clair détectée",
+            description=(
+                f"{len(frames)} commande(s) FTP USER/PASS ont été détectées en clair. "
+                "Les identifiants peuvent être lus sans chiffrement ; leurs valeurs "
+                "n'ont pas été enregistrées."
+            ),
+            evidence_frames=frames,
+            metadata={"packet_count": len(frames), "commands": commands},
+        )
+    ]
+
+
+def _detect_telnet(packets: list[Packet]) -> list[Finding]:
+    frames = tuple(packet.number for packet in packets if packet.telnet)
+    if not frames:
+        return []
+
+    return [
+        Finding(
+            id="TELNET-001",
+            rule="session_telnet_en_clair",
+            severity="élevée",
+            title="Session Telnet non chiffrée détectée",
+            description=(
+                f"{len(frames)} paquet(s) Telnet ont été détectés. Telnet transmet "
+                "les données en clair, y compris les identifiants."
+            ),
+            evidence_frames=frames,
+            metadata={"packet_count": len(frames)},
+        )
+    ]
+
+
+def _detect_ftp_data(packets: list[Packet]) -> list[Finding]:
+    frames = tuple(packet.number for packet in packets if packet.ftp_data)
+    if not frames:
+        return []
+
+    return [
+        Finding(
+            id="FTP-DATA-001",
+            rule="transfert_ftp_data",
+            severity="info",
+            title="Transfert de données FTP détecté",
+            description=(
+                f"{len(frames)} paquet(s) FTP-data ont été détectés. Un fichier ou "
+                "du texte a peut-être été transféré via FTP."
             ),
             evidence_frames=frames,
             metadata={"packet_count": len(frames)},

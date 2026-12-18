@@ -5,6 +5,7 @@ from pathlib import Path
 from pcap_local_fr.capture import CaptureError, packets_from_tshark, read_packets
 
 FIXTURE = Path(__file__).parent / "fixtures" / "tshark.json"
+FTP_FIXTURE = Path(__file__).parent / "fixtures" / "tshark_ftp.json"
 
 
 class CaptureTests(unittest.TestCase):
@@ -22,6 +23,18 @@ class CaptureTests(unittest.TestCase):
         self.assertTrue(auth.http_basic_auth)
         self.assertFalse(hasattr(auth, "authorization"))
         self.assertTrue(retransmission.retransmitted)
+
+    def test_parse_ftp_fixture(self):
+        data = json.loads(FTP_FIXTURE.read_text(encoding="utf-8"))
+        packets = packets_from_tshark(data)
+
+        self.assertEqual(len(packets), 4)
+        user, password, ftp_data, telnet = packets
+        self.assertEqual(user.ftp_request_command, "USER")
+        self.assertEqual(password.ftp_request_command, "PASS")
+        self.assertFalse(hasattr(user, "ftp_request_arg"))
+        self.assertTrue(ftp_data.ftp_data)
+        self.assertTrue(telnet.telnet)
 
     def test_invalid_structure(self):
         with self.assertRaises(CaptureError):
