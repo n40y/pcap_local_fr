@@ -1,0 +1,144 @@
+import json
+import subprocess
+from pathlib import Path
+from typing import Any
+
+from .model import Packet
+
+
+class CaptureError(RuntimeError):
+    pass
+
+
+def _first(value: Any) -> Any:
+    if isinstance(value, list):
+        return value[0] if value else None
+    return value
+
+
+def _as_int(value: Any) -> int | None:
+    value = _first(value)
+    if value is None:
+        return None
+    try:
+        return int(value)
+    except (TypeError, ValueError):
+        return None
+
+
+def _as_float(value: Any) -> float | None:
+    value = _first(value)
+    if value is None:
+        return None
+    try:
+        return float(value)
+    except (TypeError, ValueError):
+        return None
+
+
+def _is_set(value: Any) -> bool:
+    return _first(value) in (1, "1", True)
+
+
+def _layer(layers: dict[str, Any], name: str) -> dict[str, Any]:
+    layer = layers.get(name, {})
+    return layer if isinstance(layer, dict) else {}
+
+
+def packet_from_tshark(item: dict[str, Any]) -> Packet:
+    source = item.get("_source", {})
+    if not isinstance(source, dict):
+        source = {}
+    layers = source.get("layers", {})
+    if not isinstance(layers, dict):
+        layers = {}
+
+    frame = _layer(layers, "frame")
+    ip = _layer(layers, "ip")
+    ipv6 = _layer(layers, "ipv6")
+    tcp = _layer(layers, "tcp")
+    udp = _layer(layers, "udp")
+    http = _layer(layers, "http")
+
+    src = _first(ip.get("ip.src")) or _first(ipv6.get("ipv6.src")) or ""
+    dst = _first(ip.get("ip.dst")) or _first(ipv6.get("ipv6.dst")) or ""
+    protocol = _first(layers.get("_ws.col.Protocol")) or ""
+    if not protocol:
+        if tcp:
+            protocol = "TCP"
+        elif udp:
+            protocol = "UDP"
+        elif ip or ipv6:
+            protocol = "IP"
+        else:
+            protocol = "INCONNU"
+
+    src_port = _as_int(tcp.get("tcp.srcport"))
+    if src_port is None:
+        src_port = _as_int(udp.get("udp.srcport"))
+    dst_port = _as_int(tcp.get("tcp.dstport"))
+    if dst_port is None:
+        dst_port = _as_int(udp.get("udp.dstport"))
+
+    authorization = _first(http.get("http.authorization"))
+
+    return Packet(
+        number=_as_int(frame.get("frame.number")) or 0,
+        timestamp=_as_float(frame.get("frame.time_epoch")),
+        src=str(src),
+        dst=str(dst),
+        protocol=str(protocol),
+        src_port=src_port,
+        dst_port=dst_port,
+        syn=_is_set(tcp.get("tcp.flags.syn")),
+        ack=_is_set(tcp.get("tcp.flags.ack")),
+        retransmitted="tcp.analysis.retransmission" in tcp,
+        http_basic_auth=(
+            isinstance(authorization, str)
+            and authorization.lower().startswith("basic ")
+        ),
+    )
+
+
+def packets_from_tshark(data: Any) -> list[Packet]:
+    if not isinstance(data, list):
+        raise CaptureError("La sortie de tshark n'est pas une liste de paquets JSON.")
+
+    packets = []
+    for item in data:
+        if not isinstance(item, dict):
+            raise CaptureError("Un élément de la sortie tshark est invalide.")
+        packets.append(packet_from_tshark(item))
+    return packets
+
+
+def read_packets(path: Path, tshark: str = "tshark") -> list[Packet]:
+    path = Path(path)
+    if not path.is_file():
+        raise CaptureError(f"Le fichier {path} est introuvable.")
+
+    try:
+        result = subprocess.run(
+            [tshark, "-r", str(path), "-T", "json"],
+            capture_output=True,
+            encoding="utf-8",
+            errors="replace",
+            check=False,
+        )
+    except FileNotFoundError:
+        raise CaptureError(
+            "tshark est introuvable. Installez Wireshark/tshark et vérifiez le PATH."
+        ) from None
+    except OSError as exc:
+        raise CaptureError(f"Impossible de lancer tshark : {exc}") from exc
+
+    if result.returncode != 0:
+        detail = result.stderr.strip() or "erreur inconnue"
+        raise CaptureError(f"tshark a échoué : {detail}")
+
+    try:
+        data = json.loads(result.stdout)
+    except json.JSONDecodeError as exc:
+        raise CaptureError(f"Sortie JSON de tshark illisible : {exc}") from exc
+
+    return packets_from_tshark(data)

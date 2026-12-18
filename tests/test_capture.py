@@ -1,0 +1,32 @@
+import json
+import unittest
+from pathlib import Path
+
+from pcap_local_fr.capture import CaptureError, packets_from_tshark, read_packets
+
+FIXTURE = Path(__file__).parent / "fixtures" / "tshark.json"
+
+
+class CaptureTests(unittest.TestCase):
+    def test_parse_fixture(self):
+        data = json.loads(FIXTURE.read_text(encoding="utf-8"))
+        packets = packets_from_tshark(data)
+
+        self.assertEqual(len(packets), 3)
+        syn, auth, retransmission = packets
+        self.assertEqual(syn.number, 1)
+        self.assertEqual(syn.src, "192.168.1.10")
+        self.assertEqual(syn.dst_port, 80)
+        self.assertTrue(syn.syn)
+        self.assertFalse(syn.ack)
+        self.assertTrue(auth.http_basic_auth)
+        self.assertFalse(hasattr(auth, "authorization"))
+        self.assertTrue(retransmission.retransmitted)
+
+    def test_invalid_structure(self):
+        with self.assertRaises(CaptureError):
+            packets_from_tshark({})
+
+    def test_missing_capture(self):
+        with self.assertRaises(CaptureError):
+            read_packets(Path("capture-inexistante.pcap"))
